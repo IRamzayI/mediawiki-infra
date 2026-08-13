@@ -1,0 +1,10 @@
+---
+common_packages:
+  - net-tools
+  - dnsutils
+  - curl
+  - wget
+  - mc
+  - htop
+  - rsync
+common_timezone: Europe/Moscow

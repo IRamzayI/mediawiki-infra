@@ -1,0 +1,11 @@
+# Ключ доступа к облаку — даёт полные права на инфраструктуру
+terraform/key.json
+
+# Состояние Terraform содержит все параметры ресурсов
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/.terraform/
+terraform/.terraform.lock.hcl
+
+# Конфигурация MediaWiki содержит пароль к базе открытым текстом
+ansible/roles/mediawiki/files/LocalSettings.php

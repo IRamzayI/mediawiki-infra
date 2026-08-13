@@ -1,0 +1,13 @@
+---
+- name: Установить базовые утилиты
+  ansible.builtin.apt:
+    name: "{{ common_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  environment:
+    NEEDRESTART_MODE: a
+
+- name: Установить часовой пояс
+  ansible.builtin.timezone:
+    name: "{{ common_timezone }}"

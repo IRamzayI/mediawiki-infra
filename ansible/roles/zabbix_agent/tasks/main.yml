@@ -1,0 +1,33 @@
+---
+- name: Проверить, подключён ли репозиторий Zabbix
+  ansible.builtin.stat:
+    path: /etc/apt/sources.list.d/zabbix.list
+  register: zabbix_repo
+
+- name: Подключить репозиторий Zabbix
+  ansible.builtin.apt:
+    deb: "{{ zabbix_release_url }}"
+  when: not zabbix_repo.stat.exists
+
+- name: Установить агент Zabbix
+  ansible.builtin.apt:
+    name: zabbix-agent
+    state: present
+    update_cache: true
+  environment:
+    NEEDRESTART_MODE: a
+
+- name: Настроить агент Zabbix
+  ansible.builtin.template:
+    src: zabbix_agentd.conf.j2
+    dest: /etc/zabbix/zabbix_agentd.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Перезапустить агент Zabbix
+
+- name: Включить автозапуск агента
+  ansible.builtin.service:
+    name: zabbix-agent
+    state: started
+    enabled: true

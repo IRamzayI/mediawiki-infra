@@ -1,0 +1,37 @@
+---
+- name: Установить nginx
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  environment:
+    NEEDRESTART_MODE: a
+
+- name: Разместить конфигурацию балансировщика
+  ansible.builtin.template:
+    src: wiki-lb.conf.j2
+    dest: /etc/nginx/sites-available/wiki
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Перезагрузить nginx балансировщика
+
+- name: Включить сайт балансировщика
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/wiki
+    dest: /etc/nginx/sites-enabled/wiki
+    state: link
+  notify: Перезагрузить nginx балансировщика
+
+- name: Отключить стандартный сайт nginx
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Перезагрузить nginx балансировщика
+
+- name: Запустить nginx
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true

@@ -1,0 +1,7 @@
+[Unit]
+Description=Резервное копирование файлов MediaWiki
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/scripts/backup_files.sh /var/www/mediawiki /backup/files 7

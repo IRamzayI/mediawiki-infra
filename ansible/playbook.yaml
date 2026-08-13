@@ -1,0 +1,24 @@
+---
+- name: Базовая настройка всех серверов
+  hosts: all
+  roles:
+    - common
+
+- name: Установка агентов мониторинга
+  hosts: "all:!monitoring"
+  roles:
+    - zabbix_agent
+
+- name: Развертывание приложения MediaWiki
+  hosts: app
+  roles:
+    - mediawiki
+- name: Развёртывание сервера базы данных
+  hosts: db_primary
+  roles:
+    - postgresql
+
+- name: Развёртывание балансировщика нагрузки
+  hosts: balancer
+  roles:
+    - nginx_lb

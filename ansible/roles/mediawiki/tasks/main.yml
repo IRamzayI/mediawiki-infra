@@ -1,0 +1,75 @@
+---
+- name: Установить пакеты приложения и веб-сервера
+  ansible.builtin.apt:
+    name: "{{ mediawiki_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  environment:
+    NEEDRESTART_MODE: a
+
+- name: Создать каталог приложения
+  ansible.builtin.file:
+    path: "{{ mediawiki_dir }}"
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: "0755"
+
+- name: Загрузить и распаковать MediaWiki
+  ansible.builtin.unarchive:
+    src: "{{ mediawiki_url }}"
+    dest: "{{ mediawiki_dir }}"
+    remote_src: true
+    extra_opts:
+      - --strip-components=1
+    owner: www-data
+    group: www-data
+    creates: "{{ mediawiki_dir }}/index.php"
+
+- name: Подключить общий каталог загруженных файлов
+  ansible.posix.mount:
+    src: "{{ nfs_server }}:{{ nfs_export }}"
+    path: "{{ mediawiki_dir }}/images"
+    fstype: nfs
+    opts: defaults,_netdev,soft,timeo=30,retrans=3
+    state: mounted
+
+- name: Разместить конфигурацию веб-сервера
+  ansible.builtin.template:
+    src: nginx-mediawiki.conf.j2
+    dest: /etc/nginx/sites-available/mediawiki
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Перезагрузить nginx
+
+- name: Включить сайт
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/mediawiki
+    dest: /etc/nginx/sites-enabled/mediawiki
+    state: link
+  notify: Перезагрузить nginx
+
+- name: Отключить стандартный сайт nginx
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Перезагрузить nginx
+
+- name: Разместить файл настроек MediaWiki
+  ansible.builtin.copy:
+    src: LocalSettings.php
+    dest: "{{ mediawiki_dir }}/LocalSettings.php"
+    owner: www-data
+    group: www-data
+    mode: "0600"
+
+- name: Запустить обработчик PHP и веб-сервер
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: started
+    enabled: true
+  loop:
+    - php8.1-fpm
+    - nginx

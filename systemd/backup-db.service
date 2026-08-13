@@ -1,0 +1,7 @@
+[Unit]
+Description=Резервное копирование базы данных MediaWiki
+After=network-online.target postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/scripts/backup_db.sh my_wiki /backup/db 7

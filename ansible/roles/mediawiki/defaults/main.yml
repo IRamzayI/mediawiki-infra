@@ -1,0 +1,18 @@
+---
+mediawiki_url: https://releases.wikimedia.org/mediawiki/1.42/mediawiki-1.42.1.tar.gz
+mediawiki_dir: /var/www/mediawiki
+mediawiki_packages:
+  - nginx
+  - php-fpm
+  - php-intl
+  - php-mbstring
+  - php-xml
+  - php-apcu
+  - php-curl
+  - php-pgsql
+  - postgresql-client
+  - nfs-common
+nfs_server: 10.10.0.33
+nfs_export: /srv/nfs/images
+php_fpm_socket: /run/php/php8.1-fpm.sock
+upload_max_size: 20m

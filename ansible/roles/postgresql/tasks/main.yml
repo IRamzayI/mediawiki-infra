@@ -1,0 +1,51 @@
+---
+- name: Установить PostgreSQL
+  ansible.builtin.apt:
+    name: "{{ postgresql_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  environment:
+    NEEDRESTART_MODE: a
+
+- name: Разрешить подключения по сети
+  ansible.builtin.lineinfile:
+    path: /etc/postgresql/{{ postgresql_version }}/main/postgresql.conf
+    regexp: ^#?listen_addresses
+    line: listen_addresses = '*'
+  notify: Перезапустить PostgreSQL
+
+- name: Настроить правила доступа к базе
+  ansible.builtin.blockinfile:
+    path: /etc/postgresql/{{ postgresql_version }}/main/pg_hba.conf
+    marker: "# {mark} УПРАВЛЯЕТСЯ ANSIBLE"
+    block: |
+      host {{ wiki_db_name }} {{ wiki_db_user }} {{ app_subnet }} scram-sha-256
+      host replication {{ replication_user }} {{ replica_ip }}/32 scram-sha-256
+  notify: Перезагрузить конфигурацию PostgreSQL
+
+- name: Запустить службу базы данных
+  ansible.builtin.service:
+    name: postgresql
+    state: started
+    enabled: true
+
+- name: Создать учётную запись приложения
+  community.postgresql.postgresql_user:
+    name: "{{ wiki_db_user }}"
+    password: "{{ wiki_db_password }}"
+    role_attr_flags: NOSUPERUSER,NOCREATEDB,NOCREATEROLE
+  become_user: postgres
+
+- name: Создать базу данных вики
+  community.postgresql.postgresql_db:
+    name: "{{ wiki_db_name }}"
+    owner: "{{ wiki_db_user }}"
+  become_user: postgres
+
+- name: Создать учётную запись репликации
+  community.postgresql.postgresql_user:
+    name: "{{ replication_user }}"
+    password: "{{ replication_password }}"
+    role_attr_flags: REPLICATION,LOGIN
+  become_user: postgres

@@ -1,0 +1,5 @@
+---
+- name: Перезагрузить nginx балансировщика
+  ansible.builtin.service:
+    name: nginx
+    state: reloaded

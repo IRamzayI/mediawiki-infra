@@ -1,0 +1,10 @@
+---
+- name: Перезапустить PostgreSQL
+  ansible.builtin.service:
+    name: postgresql
+    state: restarted
+
+- name: Перезагрузить конфигурацию PostgreSQL
+  ansible.builtin.service:
+    name: postgresql
+    state: reloaded
